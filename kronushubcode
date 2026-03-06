@@ -1,0 +1,173 @@
+--// KRONOS CUSTOM UI LIBRARY
+--// Professional Style | No External Dependencies
+
+local KronosUI = {}
+
+--------------------------------------------------
+-- SERVICES
+--------------------------------------------------
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+--------------------------------------------------
+-- WINDOW CREATION
+--------------------------------------------------
+
+function KronosUI:CreateWindow(title)
+
+    local Screen = Instance.new("ScreenGui")
+    Screen.Name = "KronosUI"
+    Screen.ResetOnSpawn = false
+    Screen.Parent = PlayerGui
+
+    local Main = Instance.new("Frame")
+    Main.Size = UDim2.new(0, 600, 0, 400)
+    Main.Position = UDim2.new(0.5, -300, 0.5, -200)
+    Main.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
+    Main.BorderSizePixel = 0
+    Main.Parent = Screen
+
+    local Corner = Instance.new("UICorner")
+    Corner.CornerRadius = UDim.new(0, 14)
+    Corner.Parent = Main
+
+    -- Title
+    local Title = Instance.new("TextLabel")
+    Title.Size = UDim2.new(1, 0, 0, 45)
+    Title.BackgroundTransparency = 1
+    Title.Text = title
+    Title.TextColor3 = Color3.fromRGB(255, 60, 60)
+    Title.Font = Enum.Font.GothamBold
+    Title.TextSize = 22
+    Title.Parent = Main
+
+    -- Container for tabs
+    local Container = Instance.new("Frame")
+    Container.Size = UDim2.new(1, 0, 1, -50)
+    Container.Position = UDim2.new(0, 0, 0, 50)
+    Container.BackgroundTransparency = 1
+    Container.Parent = Main
+
+    -- Drag
+    local dragging
+    local dragStart
+    local startPos
+
+    Main.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true
+            dragStart = input.Position
+            startPos = Main.Position
+        end
+    end)
+
+    Main.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = false
+        end
+    end)
+
+    UIS.InputChanged:Connect(function(input)
+        if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+            local delta = input.Position - dragStart
+            Main.Position = UDim2.new(
+                startPos.X.Scale,
+                startPos.X.Offset + delta.X,
+                startPos.Y.Scale,
+                startPos.Y.Offset + delta.Y
+            )
+        end
+    end)
+
+    local Window = {}
+
+    --------------------------------------------------
+    -- TAB SYSTEM
+    --------------------------------------------------
+
+    function Window:CreateTab(name)
+
+        local TabFrame = Instance.new("Frame")
+        TabFrame.Size = UDim2.new(1, -20, 1, -10)
+        TabFrame.Position = UDim2.new(0, 10, 0, 10)
+        TabFrame.BackgroundTransparency = 1
+        TabFrame.Visible = false
+        TabFrame.Parent = Container
+
+        local TabButton = Instance.new("TextButton")
+        TabButton.Size = UDim2.new(0, 120, 0, 35)
+        TabButton.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+        TabButton.Text = name
+        TabButton.TextColor3 = Color3.fromRGB(255,255,255)
+        TabButton.Font = Enum.Font.Gotham
+        TabButton.TextSize = 14
+        TabButton.Parent = Main
+
+        local Corner2 = Instance.new("UICorner")
+        Corner2.CornerRadius = UDim.new(0, 8)
+        Corner2.Parent = TabButton
+
+        TabButton.Position = UDim2.new(0, 10, 0, 50 + (#Main:GetChildren() * 40))
+
+        TabButton.MouseButton1Click:Connect(function()
+            for _, v in pairs(Container:GetChildren()) do
+                if v:IsA("Frame") then
+                    v.Visible = false
+                end
+            end
+            TabFrame.Visible = true
+        end)
+
+        local Tab = {}
+
+        --------------------------------------------------
+        -- BUTTON FUNCTION
+        --------------------------------------------------
+
+        function Tab:AddButton(text, callback)
+
+            local Button = Instance.new("TextButton")
+            Button.Size = UDim2.new(0.9, 0, 0, 40)
+            Button.Position = UDim2.new(0.05, 0, 0, (#TabFrame:GetChildren() * 50))
+            Button.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+            Button.Text = text
+            Button.TextColor3 = Color3.fromRGB(255,255,255)
+            Button.Font = Enum.Font.Gotham
+            Button.TextSize = 14
+            Button.Parent = TabFrame
+
+            local Corner = Instance.new("UICorner")
+            Corner.CornerRadius = UDim.new(0, 8)
+            Corner.Parent = Button
+
+            Button.MouseButton1Click:Connect(callback)
+        end
+
+        --------------------------------------------------
+        -- LABEL FUNCTION
+        --------------------------------------------------
+
+        function Tab:AddLabel(text)
+
+            local Label = Instance.new("TextLabel")
+            Label.Size = UDim2.new(0.9, 0, 0, 30)
+            Label.Position = UDim2.new(0.05, 0, 0, (#TabFrame:GetChildren() * 35))
+            Label.BackgroundTransparency = 1
+            Label.Text = text
+            Label.TextColor3 = Color3.fromRGB(200,200,200)
+            Label.Font = Enum.Font.Gotham
+            Label.TextSize = 13
+            Label.Parent = TabFrame
+        end
+
+        return Tab
+    end
+
+    return Window
+end
+
+return KronosUI
